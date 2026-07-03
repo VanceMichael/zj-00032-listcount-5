@@ -17,13 +17,21 @@ def count_todos(file_path):
                 continue
 
             if line.startswith("未完成"):
-                total += 1
-                unfinished += 1
+                content = line[len("未完成"):].strip()
+                if content:
+                    total += 1
+                    unfinished += 1
+                else:
+                    invalid_lines.append((line_number, line, "缺少待办内容"))
             elif line.startswith("完成"):
-                total += 1
-                completed += 1
+                content = line[len("完成"):].strip()
+                if content:
+                    total += 1
+                    completed += 1
+                else:
+                    invalid_lines.append((line_number, line, "缺少待办内容"))
             else:
-                invalid_lines.append((line_number, line))
+                invalid_lines.append((line_number, line, "不是以“完成”或“未完成”开头"))
 
     return total, completed, unfinished, invalid_lines
 
@@ -46,8 +54,8 @@ def main():
 
     if invalid_lines:
         print("格式不对的行：")
-        for line_number, line in invalid_lines:
-            print(f"  第 {line_number} 行：{line}")
+        for line_number, line, reason in invalid_lines:
+            print(f"  第 {line_number} 行：{line}（{reason}）")
     else:
         print("格式不对的行：无")
 
