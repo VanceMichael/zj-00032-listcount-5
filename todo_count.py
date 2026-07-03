@@ -49,14 +49,17 @@ def print_report(file_path, total, completed, unfinished, invalid_lines):
     print(f"总条数：{total}")
     print(f"已完成条数：{completed}")
     print(f"未完成条数：{unfinished}")
-    print(f"格式不对行数：{len(invalid_lines)}")
+    print(f"异常行数：{len(invalid_lines)}")
 
     if invalid_lines:
-        print("格式不对的行：")
+        print("异常行：")
         for line_number, line, reason in invalid_lines:
             print(f"  第 {line_number} 行：{line}（{reason}）")
     else:
-        print("格式不对的行：无")
+        print("异常行：无")
+
+    if total == 0 and not invalid_lines:
+        print("没有待办内容。")
 
 
 def main():

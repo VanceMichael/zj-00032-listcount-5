@@ -39,10 +39,10 @@ python3 todo_count.py
 总条数：4
 已完成条数：2
 未完成条数：2
-格式不对行数：2
-格式不对的行：
-  第 5 行：待处理 这行格式不对
-  第 6 行：明天再说 这行也格式不对
+异常行数：2
+异常行：
+  第 5 行：待处理 这行格式不对（不是以“完成”或“未完成”开头）
+  第 6 行：明天再说 这行也格式不对（不是以“完成”或“未完成”开头）
 ```
 
 ## 指定其他待办文件
@@ -50,3 +50,22 @@ python3 todo_count.py
 ```bash
 python3 todo_count.py path/to/your-todos.txt
 ```
+
+## 区分空文件和文件不存在
+
+验证空文件：
+
+```bash
+touch empty-todos.txt
+python3 todo_count.py empty-todos.txt
+```
+
+预期会输出 `总条数：0`、`已完成条数：0`、`未完成条数：0`、`异常行数：0`，并提示 `没有待办内容。`。
+
+验证文件不存在：
+
+```bash
+python3 todo_count.py missing-todos.txt
+```
+
+预期仍会提示 `找不到待办文件：missing-todos.txt`。
