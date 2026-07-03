@@ -1,51 +1,50 @@
 import sys
 from pathlib import Path
 
-VALID_STATUSES = ("完成", "未完成")
+VALID_STATUSES = ("未完成", "完成")
 
 
-def count_todos(file_path):
-    total = 0
-    completed = 0
-    unfinished = 0
-    invalid_lines = []
-
+def read_todo_lines(file_path):
     with file_path.open("r", encoding="utf-8") as file:
         for line_number, raw_line in enumerate(file, start=1):
             line = raw_line.strip()
-            if not line:
-                continue
-
-            if line.startswith("未完成"):
-                content = line[len("未完成"):].strip()
-                if content:
-                    total += 1
-                    unfinished += 1
-                else:
-                    invalid_lines.append((line_number, line, "缺少待办内容"))
-            elif line.startswith("完成"):
-                content = line[len("完成"):].strip()
-                if content:
-                    total += 1
-                    completed += 1
-                else:
-                    invalid_lines.append((line_number, line, "缺少待办内容"))
-            else:
-                invalid_lines.append((line_number, line, "不是以“完成”或“未完成”开头"))
-
-    return total, completed, unfinished, invalid_lines
+            if line:
+                yield line_number, line
 
 
-def main():
-    file_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("todos.txt")
+def parse_todo_status(line):
+    for status in VALID_STATUSES:
+        if line.startswith(status):
+            content = line[len(status):].strip()
+            return status, content, None
+    return None, None, "不是以“完成”或“未完成”开头"
 
-    if not file_path.exists():
-        print(f"找不到待办文件：{file_path}")
-        print("用法：python3 todo_count.py [待办文件路径]")
-        return 1
 
-    total, completed, unfinished, invalid_lines = count_todos(file_path)
+def add_todo_count(counts, status):
+    counts["total"] += 1
+    if status == "完成":
+        counts["completed"] += 1
+    elif status == "未完成":
+        counts["unfinished"] += 1
 
+
+def count_todos(file_path):
+    counts = {"total": 0, "completed": 0, "unfinished": 0}
+    invalid_lines = []
+
+    for line_number, line in read_todo_lines(file_path):
+        status, content, error = parse_todo_status(line)
+        if error:
+            invalid_lines.append((line_number, line, error))
+        elif content:
+            add_todo_count(counts, status)
+        else:
+            invalid_lines.append((line_number, line, "缺少待办内容"))
+
+    return counts["total"], counts["completed"], counts["unfinished"], invalid_lines
+
+
+def print_report(file_path, total, completed, unfinished, invalid_lines):
     print(f"待办文件：{file_path}")
     print(f"总条数：{total}")
     print(f"已完成条数：{completed}")
@@ -58,6 +57,18 @@ def main():
             print(f"  第 {line_number} 行：{line}（{reason}）")
     else:
         print("格式不对的行：无")
+
+
+def main():
+    file_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("todos.txt")
+
+    if not file_path.exists():
+        print(f"找不到待办文件：{file_path}")
+        print("用法：python3 todo_count.py [待办文件路径]")
+        return 1
+
+    total, completed, unfinished, invalid_lines = count_todos(file_path)
+    print_report(file_path, total, completed, unfinished, invalid_lines)
 
     return 0
 
