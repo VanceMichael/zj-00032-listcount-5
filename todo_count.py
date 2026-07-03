@@ -42,6 +42,7 @@ def main():
     print(f"总条数：{total}")
     print(f"已完成条数：{completed}")
     print(f"未完成条数：{unfinished}")
+    print(f"格式不对行数：{len(invalid_lines)}")
 
     if invalid_lines:
         print("格式不对的行：")
